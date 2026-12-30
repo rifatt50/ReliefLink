@@ -1,0 +1,125 @@
+@import url("https://fonts.maateen.me/solaiman-lipi/font.css");
+@import "tailwindcss";
+@import "@heroui/styles";
+
+:root,
+.light,
+[data-theme="light"] {
+  --accent: oklch(0.49 0.135 215);
+  --accent-foreground: var(--snow);
+  --background: oklch(0.986 0.004 220);
+  --foreground: oklch(0.205 0.02 235);
+  --surface: oklch(1 0 0);
+  --surface-foreground: var(--foreground);
+  --surface-secondary: oklch(0.962 0.009 220);
+  --surface-secondary-foreground: var(--foreground);
+  --surface-tertiary: oklch(0.942 0.012 220);
+  --surface-tertiary-foreground: var(--foreground);
+  --muted: oklch(0.49 0.018 235);
+  --border: oklch(0.912 0.009 225);
+  --separator: oklch(0.928 0.008 225);
+  --field-border-width: 1px;
+  --field-border: oklch(0.871 0.006 286.286);
+  --field-border-hover: oklch(0.705 0.015 286.067);
+  --field-border-focus: var(--accent);
+  --font-solaiman: "SolaimanLipi", "Siyam Rupali", "Kalpurush", ui-sans-serif, system-ui, sans-serif;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), var(--font-solaiman), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display), var(--font-inter), var(--font-solaiman), ui-sans-serif, system-ui, sans-serif;
+  --font-bengali: var(--font-solaiman);
+}
+
+html[lang="bn"] {
+  --font-sans: var(--font-solaiman), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-solaiman), var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  font-synthesis-weight: none;
+}
+
+html[lang="bn"] h1,
+html[lang="bn"] h2,
+html[lang="bn"] h3 {
+  letter-spacing: 0;
+  line-height: 1.28;
+}
+
+.site-backdrop {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(ellipse 80% 45% at 50% -10%, color-mix(in oklch, var(--accent) 10%, transparent), transparent),
+    radial-gradient(ellipse 60% 35% at 95% 15%, color-mix(in oklch, var(--accent) 6%, transparent), transparent);
+}
+
+.relieflink-popup .leaflet-popup-content-wrapper {
+  border-radius: 1rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 30px -8px rgb(15 23 42 / 0.18);
+  background: var(--surface);
+  color: var(--foreground);
+}
+
+.relieflink-popup .leaflet-popup-content {
+  margin: 0;
+  width: auto !important;
+  max-width: calc(100vw - 3rem);
+}
+
+.relieflink-popup .leaflet-popup-content p {
+  margin: 0;
+}
+
+.relieflink-popup .leaflet-popup-tip {
+  background: var(--surface);
+}
+
+.relieflink-popup .leaflet-popup-close-button {
+  top: 10px;
+  right: 10px;
+  color: var(--muted);
+}
+
+.relieflink-tooltip {
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--foreground);
+  box-shadow: 0 6px 18px -4px rgb(15 23 42 / 0.14);
+  padding: 0.35rem 0.6rem;
+}
+
+.sticky-table-scroll {
+  max-height: min(65vh, 620px);
+  overflow-x: auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  position: relative;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.sticky-table-scroll .table__content {
+  overflow: visible;
+}
+
+.sticky-table-scroll .table__header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.sticky-table-scroll .table__column {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background-color: var(--surface-secondary);
+  box-shadow: inset 0 -1px 0 var(--separator);
+}
