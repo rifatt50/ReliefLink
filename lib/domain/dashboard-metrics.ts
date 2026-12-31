@@ -1,3 +1,4 @@
+import { formatBdDate } from "@/lib/domain/format";
 import type { DeliveryListItem, ItemCategory } from "@/lib/domain/types";
 
 export interface DeliveryTimelinePoint {
@@ -27,15 +28,7 @@ export const SHORT_CATEGORY_LABELS: Record<ItemCategory, string> = {
 };
 
 function formatShortIsoDate(isoDate: string): string {
-  const parsed = new Date(`${isoDate}T00:00:00Z`);
-  if (Number.isNaN(parsed.getTime())) {
-    return isoDate;
-  }
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  }).format(parsed);
+  return formatBdDate(isoDate, "en");
 }
 
 /** Aggregates deliveries chronologically by deliveryDate for time-series charts. */

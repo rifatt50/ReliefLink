@@ -5,6 +5,13 @@
 
 ReliefLink is a shared flood-relief coordination platform for NGOs, volunteer collectives, student aid societies, and district coordinators in Bangladesh. Built with **Next.js App Router**, **HeroUI v3**, **Tailwind CSS v4**, **Leaflet + OpenStreetMap**, **Recharts**, and **Supabase (Postgres + Auth + RLS)**, it prevents aid duplication along main highways while exposing underserved interior and *char* areas in real time.
 
+### Live Deployment (Vercel)
+
+- **Live App:** <https://relieflink-bd.vercel.app>
+- **Demo Sign In:** <https://relieflink-bd.vercel.app/login>
+- **Public Coverage Map:** <https://relieflink-bd.vercel.app/map>
+- **Live Documentation:** <https://relieflink-bd.vercel.app/docs>
+
 ---
 
 ## Table of Contents
@@ -43,6 +50,7 @@ During major flood responses in Bangladesh—such as the **August 2024 Feni and 
 | --- | --- | --- |
 | `/` | Public | Relief overview with hero impact snapshot, district breakdown, duplicate-safeguard preview, uncovered priority queue, and partner roster. |
 | `/map` | Public | Full interactive Leaflet/OpenStreetMap coverage explorer, status quick-pills, district/search filters, Bangla area spotlight strip, and mobile Map/List tabs. |
+| `/docs` | Public | Live documentation, architecture & RLS reference, setup guide, copyable demo credentials, synthetic data & third-party/AI disclosures. |
 | `/login` | Public | Role-based sign-in with quick-access synthetic demo selector (compact 2×2 role cards on mobile) and password visibility toggle. |
 | `/dashboard` | Coordinator, Volunteer | Role-tailored operational hub showing KPI cards, Recharts coverage & supply-mix charts, pending confirmations, and exchange/uncovered queues. |
 | `/deliveries` | Authenticated | Log *Planned* or *Delivered* relief dispatches with live area preview, duplicate-coverage warning modal, and one-click *Mark Delivered* action. |
@@ -196,7 +204,7 @@ proxy.ts              Request session refresh & route guard for protected /dashb
 ### Scripts & Verification
 
 ```pwsh
-npm run test:unit   # Run all 6 Vitest unit test suites (26 tests)
+npm run test:unit   # Run all 8 Vitest unit test suites (33 tests)
 npm run typecheck   # Run TypeScript strict type checking (tsc --noEmit)
 npm run lint        # Run ESLint across the repository
 npm run build       # Create production Next.js build
@@ -238,7 +246,7 @@ npm run reset:demo  # Re-seed areas, orgs, deliveries, exchange posts, and demo 
 - **Simulated dataset only:** Coverage percentages and dispatch quantities represent seeded demo data rather than live government or NGO API feeds.
 - **No offline/SMS ingestion or real payments:** Field teams require web connectivity; financial transactions and beneficiary PII are intentionally out of scope.
 - **Remaining Round-1 checklist tasks (tracked in [`docs/TASKS.md`](docs/TASKS.md)):**
-  - Dedicated live `/docs` page route (`T10.1`)
+  - Live deployment verified online at <https://relieflink-bd.vercel.app> (`T10.1` `/docs` completed)
   - Playwright E2E acceptance test suite (`T9.1`)
-  - GitHub Actions CI, live Vercel (`sin1`) deployment, CSP tuning, `npm audit`, and Lighthouse verification (`T1.3`, `T2.4`, `T9.2`)
+  - GitHub Actions CI, CSP tuning, `npm audit`, and Lighthouse verification (`T1.3`, `T2.4`, `T9.2`)
   - Public walkthrough demo video (≤ 3:00) and final Round-1 portal submission before cutoff (`T10.2`, `T10.3`)

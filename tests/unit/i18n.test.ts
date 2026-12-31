@@ -37,6 +37,8 @@ function extractPlaceholders(text: string): string[] {
 const ALLOWED_TECHNICAL_BN_PATHS = new Set<string>([
   "common.brandName",
   "nav.docs",
+  "notFound.badge",
+  "notFound.code",
   "login.emailPlaceholder",
   "home.supabaseMissingDesc",
   "mapPage.supabaseMissingDesc",

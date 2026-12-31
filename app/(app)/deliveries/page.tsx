@@ -17,7 +17,13 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export default async function DeliveriesPage() {
+interface DeliveriesPageProps {
+  searchParams: Promise<{ area?: string }>;
+}
+
+export default async function DeliveriesPage({
+  searchParams,
+}: DeliveriesPageProps) {
   const { t } = await getServerI18n();
 
   if (!hasPublicSupabaseEnv()) {
@@ -40,7 +46,10 @@ export default async function DeliveriesPage() {
     );
   }
 
-  const session = await getSessionContext();
+  const [session, resolvedSearchParams] = await Promise.all([
+    getSessionContext(),
+    searchParams,
+  ]);
   if (!session) {
     redirect("/login?next=/deliveries");
   }
@@ -75,6 +84,12 @@ export default async function DeliveriesPage() {
     );
   }
 
+  const requestedAreaId = resolvedSearchParams.area;
+  const initialAreaId =
+    requestedAreaId && areas.some((a) => a.areaId === requestedAreaId)
+      ? requestedAreaId
+      : undefined;
+
   return (
     <div className="flex flex-col gap-6 sm:gap-8">
       <PageHeader
@@ -92,6 +107,7 @@ export default async function DeliveriesPage() {
 
       <DeliveryForm
         areas={areas}
+        initialAreaId={initialAreaId}
         organizations={organizations}
         role={session.role}
       />

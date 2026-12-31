@@ -4,7 +4,6 @@ import { Alert } from "@heroui/react";
 import { buttonVariants } from "@heroui/styles";
 import { Building2 } from "lucide-react";
 import { ExchangeBoard } from "@/components/exchange/ExchangeBoard";
-import { PostForm } from "@/components/exchange/PostForm";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ErrorState } from "@/components/states/ErrorState";
 import { getSessionContext } from "@/lib/auth/session";
@@ -90,13 +89,7 @@ export default async function ExchangePage() {
         }
       />
 
-      {canPost ? (
-        <PostForm
-          areas={areas}
-          organizations={organizations}
-          role={session.role}
-        />
-      ) : (
+      {!canPost ? (
         <Alert status="default" className="rounded-xl">
           <Alert.Indicator />
           <Alert.Content>
@@ -104,10 +97,13 @@ export default async function ExchangePage() {
             <Alert.Description>{t.exchange.volunteerBannerDesc}</Alert.Description>
           </Alert.Content>
         </Alert>
-      )}
+      ) : null}
 
       <ExchangeBoard
+        areas={areas}
         callerOrgId={session.orgId}
+        canPost={canPost}
+        organizations={organizations}
         posts={posts}
         role={session.role}
       />

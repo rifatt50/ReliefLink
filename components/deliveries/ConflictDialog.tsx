@@ -2,6 +2,7 @@
 
 import { AlertDialog, Button, Chip, Spinner } from "@heroui/react";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
+import { formatBdDate } from "@/lib/domain/format";
 import {
   COVERAGE_STATUS_META,
   type ConflictCheckResult,
@@ -86,7 +87,7 @@ export function ConflictDialog({
                             {entry.orgName}
                           </span>
                           <span className="text-muted">
-                            {formatDigits(entry.deliveryDate)}
+                            {formatBdDate(entry.deliveryDate, locale)}
                           </span>
                         </div>
                         <p className="mt-1 text-muted">

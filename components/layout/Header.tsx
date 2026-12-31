@@ -88,7 +88,12 @@ export function Header({ session = null }: HeaderProps) {
   const navLinks = session
     ? [
         { href: "/", label: t.common.home, icon: Home },
-        { href: dashboardHref, label: t.nav.dashboard, icon: LayoutDashboard },
+        {
+          href: dashboardHref,
+          label:
+            session.role === "admin" ? t.nav.adminDashboard : t.nav.dashboard,
+          icon: session.role === "admin" ? Shield : LayoutDashboard,
+        },
         { href: "/deliveries", label: t.nav.deliveries, icon: Truck },
         { href: "/exchange", label: t.nav.exchange, icon: Repeat },
         { href: activityHref, label: t.nav.activity, icon: History },
@@ -269,9 +274,12 @@ export function Header({ session = null }: HeaderProps) {
                     }}
                   >
                     {session.role === "admin" ? (
-                      <Dropdown.Item id="/admin" textValue={t.nav.adminConsole}>
+                      <Dropdown.Item
+                        id="/admin"
+                        textValue={t.nav.adminDashboard}
+                      >
                         <Shield className="size-4 shrink-0 text-accent" />
-                        <Label>{t.nav.adminConsole}</Label>
+                        <Label>{t.nav.adminDashboard}</Label>
                       </Dropdown.Item>
                     ) : (
                       <Dropdown.Item id="/dashboard" textValue={t.nav.dashboard}>

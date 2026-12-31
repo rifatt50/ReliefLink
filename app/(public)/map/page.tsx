@@ -100,6 +100,7 @@ export default async function CoverageMapPage() {
 
       <CoverageExplorer
         areas={data.areas}
+        isSignedIn={Boolean(session)}
         thresholdPct={data.stats.thresholdPct}
       />
     </div>

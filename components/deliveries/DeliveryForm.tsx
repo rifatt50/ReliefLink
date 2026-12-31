@@ -24,10 +24,12 @@ import {
   MapPin,
   Package,
   Truck,
+  X,
 } from "lucide-react";
 import { ConflictDialog } from "@/components/deliveries/ConflictDialog";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { StatusChip } from "@/components/layout/StatusChip";
+import { formatBdDate } from "@/lib/domain/format";
 import {
   COVERAGE_STATUS_META,
   ITEM_CATEGORIES,
@@ -47,6 +49,7 @@ interface DeliveryFormProps {
   areas: AreaCoverageSummary[];
   role: UserRole;
   organizations?: Array<{ id: string; name: string }>;
+  initialAreaId?: string;
 }
 
 interface SavedFeedback {
@@ -58,12 +61,20 @@ export function DeliveryForm({
   areas,
   role,
   organizations = [],
+  initialAreaId,
 }: DeliveryFormProps) {
   const router = useRouter();
   const { locale, t, formatNumber, formatDigits } = useLanguage();
   const todayIso = new Date().toISOString().slice(0, 10);
 
-  const [areaId, setAreaId] = useState<string>("");
+  const [areaId, setAreaId] = useState<string>(initialAreaId ?? "");
+  const [preselectedAreaLabel, setPreselectedAreaLabel] = useState<string | null>(
+    () => {
+      if (!initialAreaId) return null;
+      const match = areas.find((a) => a.areaId === initialAreaId);
+      return match ? `${match.name} (${match.district})` : null;
+    },
+  );
   const [orgId, setOrgId] = useState<string>(organizations[0]?.id ?? "");
   const [itemCategory, setItemCategory] = useState<ItemCategory>("food");
   const [quantity, setQuantity] = useState<string>("100");
@@ -246,6 +257,32 @@ export function DeliveryForm({
         >
           {/* Left Column: Structured 2-Group Form Inputs */}
           <div className="flex flex-col gap-5 lg:col-span-8">
+            {preselectedAreaLabel && !savedFeedback ? (
+              <div className="flex items-center justify-between gap-2.5 rounded-xl border border-accent/35 bg-accent/[0.06] px-3.5 py-2.5 text-xs text-foreground">
+                <span className="inline-flex min-w-0 items-center gap-2 font-medium">
+                  <MapPin
+                    aria-hidden="true"
+                    className="size-3.5 shrink-0 text-accent"
+                  />
+                  <span className="truncate">
+                    {formatMessage(
+                      t.deliveries.preselectedBannerFormat,
+                      { area: preselectedAreaLabel },
+                      locale,
+                    )}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  aria-label="Dismiss preselected notice"
+                  onClick={() => setPreselectedAreaLabel(null)}
+                  className="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-surface hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  <X aria-hidden="true" className="size-3.5" />
+                </button>
+              </div>
+            ) : null}
+
             {submitError ? (
               <Alert status="danger" className="rounded-xl">
                 <Alert.Indicator />
@@ -345,6 +382,7 @@ export function DeliveryForm({
                 variant="primary"
                 onChange={(key) => {
                   setAreaId(key ? String(key) : "");
+                  setPreselectedAreaLabel(null);
                   setFieldErrors((prev) => ({ ...prev, areaId: "" }));
                 }}
               >
@@ -690,7 +728,7 @@ export function DeliveryForm({
                   <span>{t.deliveries.summaryDate}</span>
                   <span className="font-medium text-foreground">
                     {deliveryDate
-                      ? formatDigits(deliveryDate)
+                      ? formatBdDate(deliveryDate, locale)
                       : t.deliveries.summaryNotSet}
                   </span>
                 </div>

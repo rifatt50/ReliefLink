@@ -30,7 +30,7 @@ export default function AdminOverviewLoading() {
 
       {/* Row 2: 12-Col Recharts Row Skeleton */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-6 shadow-2xs lg:col-span-5">
+        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-4 shadow-2xs sm:p-6 lg:col-span-5">
           <div className="flex items-start justify-between">
             <div className="flex flex-col gap-1.5">
               <Skeleton className="h-3 w-24 rounded" />
@@ -42,14 +42,14 @@ export default function AdminOverviewLoading() {
           <div className="mx-auto flex h-[220px] items-center justify-center">
             <Skeleton className="size-44 rounded-full" />
           </div>
-          <div className="grid grid-cols-3 gap-2 border-t border-separator/80 pt-3.5">
+          <div className="grid grid-cols-1 gap-2 border-t border-separator/80 pt-3.5 sm:grid-cols-3">
             {Array.from({ length: 3 }).map((_, idx) => (
               <Skeleton key={idx} className="h-14 rounded-xl" />
             ))}
           </div>
         </div>
 
-        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-6 shadow-2xs lg:col-span-7">
+        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-4 shadow-2xs sm:p-6 lg:col-span-7">
           <div className="flex items-start justify-between">
             <div className="flex flex-col gap-1.5">
               <Skeleton className="h-3 w-28 rounded" />
@@ -64,7 +64,7 @@ export default function AdminOverviewLoading() {
 
       {/* Row 3: Supply Mix + Priority Uncovered Skeleton */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-6 shadow-2xs lg:col-span-6">
+        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-4 shadow-2xs sm:p-6 lg:col-span-6">
           <div className="flex items-start justify-between">
             <div className="flex flex-col gap-1.5">
               <Skeleton className="h-3 w-28 rounded" />
@@ -76,7 +76,7 @@ export default function AdminOverviewLoading() {
           <Skeleton className="h-[250px] w-full rounded-xl" />
         </div>
 
-        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-6 shadow-2xs lg:col-span-6">
+        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-4 shadow-2xs sm:p-6 lg:col-span-6">
           <div className="flex items-start justify-between">
             <div className="flex flex-col gap-1.5">
               <Skeleton className="h-3 w-24 rounded" />
@@ -105,7 +105,7 @@ export default function AdminOverviewLoading() {
 
       {/* Row 4: Recent Ledger & Management Modules Skeleton */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-6 shadow-2xs lg:col-span-7">
+        <div className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4 shadow-2xs sm:p-6 lg:col-span-7">
           <Skeleton className="h-5 w-56 rounded-lg" />
           <div className="flex flex-col divide-y divide-separator/80">
             {Array.from({ length: 5 }).map((_, idx) => (
@@ -126,7 +126,7 @@ export default function AdminOverviewLoading() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-6 shadow-2xs lg:col-span-5">
+        <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4 shadow-2xs sm:p-6 lg:col-span-5">
           <Skeleton className="h-5 w-44 rounded-lg" />
           {Array.from({ length: 5 }).map((_, idx) => (
             <Skeleton key={idx} className="h-14 w-full rounded-xl" />

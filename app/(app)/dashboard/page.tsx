@@ -31,7 +31,7 @@ import {
   getUserAvatarUrl,
 } from "@/lib/domain/avatars";
 import { buildCategoryBreakdown } from "@/lib/domain/dashboard-metrics";
-import { getAvatarColor, getInitials } from "@/lib/domain/format";
+import { formatBdDate, getAvatarColor, getInitials } from "@/lib/domain/format";
 import type { UserRole } from "@/lib/domain/types";
 import { hasPublicSupabaseEnv } from "@/lib/env";
 import { formatMessage } from "@/lib/i18n/dictionary";
@@ -50,7 +50,7 @@ function getRoleThemeColor(role: UserRole): "accent" | "success" | "warning" {
 }
 
 export default async function DashboardPage() {
-  const { locale, t, formatNumber, formatDigits } = await getServerI18n();
+  const { locale, t, formatNumber } = await getServerI18n();
 
   if (!hasPublicSupabaseEnv()) {
     return (
@@ -545,7 +545,7 @@ export default async function DashboardPage() {
                       <span className="text-muted">
                         {formatNumber(item.householdsReached)}{" "}
                         {t.common.householdsShort} ·{" "}
-                        {formatDigits(item.deliveryDate)}
+                        {formatBdDate(item.deliveryDate, locale)}
                       </span>
                       <Chip
                         color={
@@ -685,7 +685,19 @@ export default async function DashboardPage() {
                           {t.common.householdsLabel}
                         </p>
                       </div>
-                      <StatusChip status="uncovered" />
+                      <div className="flex shrink-0 items-center gap-2">
+                        <StatusChip status="uncovered" />
+                        <NextLink
+                          href={`/deliveries?area=${encodeURIComponent(area.areaId)}`}
+                          className={`${buttonVariants({ variant: "secondary", size: "sm" })} inline-flex items-center gap-1`}
+                        >
+                          <Truck
+                            aria-hidden="true"
+                            className="size-3.5 text-accent"
+                          />
+                          <span>{t.dashboard.dispatchBtn}</span>
+                        </NextLink>
+                      </div>
                     </li>
                   ))}
                 </ul>

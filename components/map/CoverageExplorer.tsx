@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import NextLink from "next/link";
 import {
   Button,
   Card,
@@ -12,6 +13,7 @@ import {
   Tabs,
   TextField,
 } from "@heroui/react";
+import { buttonVariants } from "@heroui/styles";
 import {
   Clock,
   Crosshair,
@@ -41,6 +43,7 @@ import {
 interface CoverageExplorerProps {
   areas: AreaCoverageDetail[];
   thresholdPct: number;
+  isSignedIn?: boolean;
 }
 
 type StatusFilter = "all" | CoverageStatus;
@@ -54,13 +57,16 @@ const BANGLA_STATUS_TEXT: Record<CoverageStatus, string> = {
 export function CoverageExplorer({
   areas,
   thresholdPct,
+  isSignedIn = false,
 }: CoverageExplorerProps) {
   const { locale, t, formatNumber } = useLanguage();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [districtFilter, setDistrictFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedAreaId, setSelectedAreaId] = useState<string | null>(null);
+  const [focusSignal, setFocusSignal] = useState(0);
   const [mobileView, setMobileView] = useState<"map" | "list">("map");
+  const mapSectionRef = useRef<HTMLDivElement | null>(null);
 
   const districts = useMemo(() => {
     return Array.from(new Set(areas.map((a) => a.district))).sort();
@@ -108,6 +114,13 @@ export function CoverageExplorer({
     setStatusFilter("all");
     setDistrictFilter("all");
     setSearchQuery("");
+  }
+
+  function getDispatchHref(targetAreaId: string) {
+    const destination = `/deliveries?area=${encodeURIComponent(targetAreaId)}`;
+    return isSignedIn
+      ? destination
+      : `/login?next=${encodeURIComponent(destination)}`;
   }
 
   const quickStatusPills: Array<{
@@ -337,14 +350,17 @@ export function CoverageExplorer({
       {/* Synchronized Map + Area List (single map instance in DOM) */}
       <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
         <div
-          className={`flex min-w-0 flex-col gap-3.5 lg:col-span-7 ${
-            mobileView === "map" ? "block" : "hidden lg:flex"
+          ref={mapSectionRef}
+          className={`min-w-0 flex-col gap-3.5 lg:col-span-7 ${
+            mobileView === "map" ? "flex" : "hidden lg:flex"
           }`}
         >
           <CoverageMap
             areas={filteredAreas}
+            focusSignal={focusSignal}
             heightClass="h-[360px] sm:h-[480px] lg:h-[540px]"
             selectedAreaId={selectedAreaId}
+            visibilityKey={mobileView}
             onClearSelection={() => setSelectedAreaId(null)}
             onSelectArea={(id) => setSelectedAreaId(id)}
           />
@@ -378,14 +394,23 @@ export function CoverageExplorer({
                   </p>
                 </div>
 
-                <button
-                  type="button"
-                  aria-label="Clear focused area"
-                  onClick={() => setSelectedAreaId(null)}
-                  className="inline-flex size-7 items-center justify-center rounded-lg border border-border bg-surface-secondary text-muted transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                >
-                  <X aria-hidden="true" className="size-3.5" />
-                </button>
+                <div className="flex items-center gap-2">
+                  <NextLink
+                    href={getDispatchHref(selectedArea.areaId)}
+                    className={`${buttonVariants({ variant: "primary", size: "sm" })} inline-flex items-center gap-1.5`}
+                  >
+                    <Truck aria-hidden="true" className="size-3.5" />
+                    <span>{t.mapPage.dispatchHereBtn}</span>
+                  </NextLink>
+                  <button
+                    type="button"
+                    aria-label="Clear focused area"
+                    onClick={() => setSelectedAreaId(null)}
+                    className="inline-flex size-7 items-center justify-center rounded-lg border border-border bg-surface-secondary text-muted transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  >
+                    <X aria-hidden="true" className="size-3.5" />
+                  </button>
+                </div>
               </div>
 
               <div
@@ -454,8 +479,8 @@ export function CoverageExplorer({
         </div>
 
         <div
-          className={`flex min-w-0 flex-col gap-3 lg:col-span-5 ${
-            mobileView === "list" ? "block" : "hidden lg:flex"
+          className={`min-w-0 flex-col gap-3 lg:col-span-5 ${
+            mobileView === "list" ? "flex" : "hidden lg:flex"
           }`}
         >
           {filteredAreas.length === 0 ? (
@@ -567,14 +592,21 @@ export function CoverageExplorer({
                         </p>
                       ) : null}
                     </Card.Content>
-                    <Card.Footer className="pt-0">
+                    <Card.Footer className="flex flex-col gap-2 pt-0 sm:flex-row sm:flex-wrap">
                       <Button
                         className="w-full sm:w-auto"
                         size="sm"
                         variant={isSelected ? "primary" : "secondary"}
                         onPress={() => {
                           setSelectedAreaId(area.areaId);
+                          setFocusSignal((prev) => prev + 1);
                           setMobileView("map");
+                          requestAnimationFrame(() => {
+                            mapSectionRef.current?.scrollIntoView({
+                              behavior: "smooth",
+                              block: "start",
+                            });
+                          });
                         }}
                       >
                         <Crosshair aria-hidden="true" className="size-3.5" />
@@ -582,6 +614,16 @@ export function CoverageExplorer({
                           ? t.mapPage.focusedOnMap
                           : t.mapPage.locateOnMap}
                       </Button>
+                      <NextLink
+                        href={getDispatchHref(area.areaId)}
+                        className={`${buttonVariants({ variant: "secondary", size: "sm" })} inline-flex w-full items-center justify-center gap-1.5 sm:w-auto`}
+                      >
+                        <Truck
+                          aria-hidden="true"
+                          className="size-3.5 text-accent"
+                        />
+                        <span>{t.mapPage.dispatchHereBtn}</span>
+                      </NextLink>
                     </Card.Footer>
                   </Card>
                 );

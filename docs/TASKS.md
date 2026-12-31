@@ -181,7 +181,7 @@
 
 ### Block 10 — Documentation, Video & Submission (`F8`)
 
-- [ ] **T10.1 — Build live `/docs` page (`F8`) & finalize `README.md`**
+- [x] **T10.1 — Build live `/docs` page (`F8`) & finalize `README.md`**
   - Build `app/(public)/docs/page.tsx` and update `README.md` with every booklet §3.1 and §3.4 deliverable:
     - Project overview, Domain C (`SDG 17`), UN Target `17.17`, problem statement, verified 2024 flood source citations, working features, and known limitations.
     - System setup, pinned dependency versions, and clear build/run/test instructions for the exact commit.
@@ -189,7 +189,7 @@
     - Explicit simulated/synthetic data labels.
     - Complete third-party library, API, map tile (© OpenStreetMap contributors), font, hosting, and generative AI tool disclosures separating what tools contributed from what the team built.
   - **Done when:** **F8-a** passes and every PRD §9 documentation & disclosure requirement is present in both `/docs` and `README.md`.
-  - *Status:* Structured `README.md` completed with architecture, setup, demo credentials, and third-party/AI disclosures; live `/docs` route pending.
+  - *Status:* Completed structured `README.md` and live `/docs` page (`app/(public)/docs/page.tsx`, `app/(public)/docs/loading.tsx`, `components/docs/DocsShell.tsx`, `components/docs/DemoCredentialsGrid.tsx`, `components/docs/CopyButton.tsx`) with English technical specifications, bilingual UI chrome (`EN` / `বাংলা`), copyable demo credentials/commands, pinned stack versions, synthetic data labels, and full third-party/AI disclosures.
 
 - [ ] **T10.2 — Reset demo, record ≤ 3:00 demo video & publish**
   - Run `scripts/reset-demo.ts` so the live deployment starts from clean seeded state.
@@ -213,9 +213,10 @@
   - **Done when:** charts render accurately from DB data on desktop and mobile with simulated-data label.
   - *Status:* Implemented Recharts `CoverageStatusDonutChart`, `DeliveryActivityChart`, and `DeliveriesByCategoryChart` in `components/dashboard/DashboardCharts.tsx` across `/admin` and `/dashboard`.
 
-- [ ] **L2 — CSV export of deliveries**
+- [x] **L2 — CSV export of deliveries**
   - Add CSV download of filtered/own-organization deliveries (and Admin full export).
   - **Done when:** exported CSV opens cleanly with accurate headers and values matching DB records.
+  - *Status:* Implemented UTF-8 BOM + formula-injection-safe CSV builder (`lib/domain/csv.ts`, `tests/unit/csv.test.ts`) with localized EN/BN Export CSV buttons on `/deliveries`, `/admin/deliveries`, and `/activity` (`/admin/activity`).
 
 - [ ] **L3 — Date-range and item-category filters**
   - Extend coverage/delivery views with date-range and `item_category` filters.

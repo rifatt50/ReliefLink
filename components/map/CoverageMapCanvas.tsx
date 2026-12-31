@@ -23,6 +23,8 @@ import { formatNumber, toBengaliDigits } from "@/lib/i18n/dictionary";
 interface CoverageMapCanvasProps {
   areas: AreaCoverageDetail[];
   selectedAreaId?: string | null;
+  focusSignal?: number;
+  visibilityKey?: string;
   onSelectArea?: (areaId: string) => void;
   onClearSelection?: () => void;
   heightClass?: string;
@@ -41,68 +43,155 @@ export const BANGLA_STATUS_LABELS: Record<CoverageStatus, string> = {
 function MapFocusController({
   areas,
   selectedAreaId,
+  focusSignal,
+  visibilityKey,
   markerRefs,
   resetSignal,
 }: {
   areas: AreaCoverageDetail[];
   selectedAreaId?: string | null;
+  focusSignal: number;
+  visibilityKey: string;
   markerRefs: React.RefObject<Map<string, LeafletCircleMarker>>;
   resetSignal: number;
 }) {
   const map = useMap();
   const lastResetSignal = useRef(resetSignal);
+  const wasZeroSizedRef = useRef(false);
+  const prevVisibilityKeyRef = useRef(visibilityKey);
 
   useEffect(() => {
     const container = map.getContainer();
     const observer = new ResizeObserver(() => {
-      map.invalidateSize();
+      if (container.clientWidth <= 0 || container.clientHeight <= 0) {
+        wasZeroSizedRef.current = true;
+        return;
+      }
+      map.invalidateSize({ animate: false, pan: false });
+      wasZeroSizedRef.current = false;
     });
     observer.observe(container);
     return () => observer.disconnect();
   }, [map]);
 
   useEffect(() => {
+    const container = map.getContainer();
+    const rafId = requestAnimationFrame(() => {
+      if (container.clientWidth <= 0 || container.clientHeight <= 0) {
+        wasZeroSizedRef.current = true;
+        return;
+      }
+      map.invalidateSize({ animate: false, pan: false });
+      wasZeroSizedRef.current = false;
+    });
+    return () => cancelAnimationFrame(rafId);
+  }, [map, visibilityKey]);
+
+  useEffect(() => {
+    const switchedTab = prevVisibilityKeyRef.current !== visibilityKey;
+    prevVisibilityKeyRef.current = visibilityKey;
+
     if (!selectedAreaId) return;
     const target = areas.find((a) => a.areaId === selectedAreaId);
     if (!target) return;
 
-    const targetZoom = Math.min(Math.max(map.getZoom(), 11), 12);
-    const markerPoint = map.project([target.lat, target.lng], targetZoom);
-    const offsetPoint = L.point(markerPoint.x, markerPoint.y - 110);
-    const offsetCenter = map.unproject(offsetPoint, targetZoom);
+    const container = map.getContainer();
+    let moveEndAttached = false;
 
     const openTargetPopup = () => {
+      moveEndAttached = false;
       markerRefs.current?.get(selectedAreaId)?.openPopup();
     };
 
-    const currentCenterPoint = map.project(map.getCenter(), map.getZoom());
-    const alreadyFocused =
-      Math.abs(map.getZoom() - targetZoom) < 0.05 &&
-      currentCenterPoint.distanceTo(offsetPoint) < 2;
+    const rafId = requestAnimationFrame(() => {
+      if (container.clientWidth <= 0 || container.clientHeight <= 0) {
+        wasZeroSizedRef.current = true;
+        return;
+      }
 
-    if (alreadyFocused) {
-      openTargetPopup();
-      return;
-    }
+      const previousSize = map.getSize();
+      const cameFromZero =
+        wasZeroSizedRef.current ||
+        previousSize.x <= 0 ||
+        previousSize.y <= 0;
 
-    map.once("moveend", openTargetPopup);
-    map.flyTo(offsetCenter, targetZoom, { duration: 0.45 });
+      map.invalidateSize({ animate: false, pan: false });
+      wasZeroSizedRef.current = false;
+
+      const size = map.getSize();
+      if (size.x <= 0 || size.y <= 0) {
+        return;
+      }
+
+      const currentZoom = map.getZoom();
+      const safeCurrentZoom = Number.isFinite(currentZoom)
+        ? currentZoom
+        : DEFAULT_ZOOM;
+      const targetZoom = Math.min(Math.max(safeCurrentZoom, 11), 12);
+
+      const markerPoint = map.project([target.lat, target.lng], targetZoom);
+      const popupOffsetY = size.y < 420 ? 80 : 110;
+      const offsetPoint = L.point(markerPoint.x, markerPoint.y - popupOffsetY);
+      const offsetCenter = map.unproject(offsetPoint, targetZoom);
+
+      if (
+        !Number.isFinite(offsetCenter.lat) ||
+        !Number.isFinite(offsetCenter.lng)
+      ) {
+        return;
+      }
+
+      const currentCenterPoint = map.project(map.getCenter(), safeCurrentZoom);
+      const alreadyFocused =
+        Math.abs(safeCurrentZoom - targetZoom) < 0.05 &&
+        currentCenterPoint.distanceTo(offsetPoint) < 2;
+
+      if (switchedTab || cameFromZero || alreadyFocused) {
+        map.stop();
+        map.setView(offsetCenter, targetZoom, { animate: false });
+        openTargetPopup();
+        return;
+      }
+
+      map.stop();
+      moveEndAttached = true;
+      map.once("moveend", openTargetPopup);
+      try {
+        map.flyTo(offsetCenter, targetZoom, { duration: 0.45 });
+      } catch {
+        if (moveEndAttached) {
+          map.off("moveend", openTargetPopup);
+          moveEndAttached = false;
+        }
+        map.setView(offsetCenter, targetZoom, { animate: false });
+        openTargetPopup();
+      }
+    });
 
     return () => {
-      map.off("moveend", openTargetPopup);
+      cancelAnimationFrame(rafId);
+      if (moveEndAttached) {
+        map.off("moveend", openTargetPopup);
+      }
     };
-  }, [areas, markerRefs, map, selectedAreaId]);
+  }, [areas, focusSignal, map, markerRefs, selectedAreaId, visibilityKey]);
 
   useEffect(() => {
     if (resetSignal === lastResetSignal.current) return;
     lastResetSignal.current = resetSignal;
 
+    const container = map.getContainer();
+    if (container.clientWidth <= 0 || container.clientHeight <= 0) {
+      return;
+    }
+
+    map.invalidateSize({ animate: false, pan: false });
     map.closePopup();
     if (areas.length > 0) {
       const bounds = L.latLngBounds(areas.map((a) => [a.lat, a.lng]));
       map.fitBounds(bounds, { padding: [36, 36], maxZoom: 11 });
     } else {
-      map.flyTo(DEFAULT_CENTER, DEFAULT_ZOOM, { duration: 0.4 });
+      map.setView(DEFAULT_CENTER, DEFAULT_ZOOM, { animate: false });
     }
   }, [areas, map, resetSignal]);
 
@@ -112,6 +201,8 @@ function MapFocusController({
 export function CoverageMapCanvas({
   areas,
   selectedAreaId = null,
+  focusSignal = 0,
+  visibilityKey = "visible",
   onSelectArea,
   onClearSelection,
   heightClass = "h-[420px]",
@@ -144,9 +235,11 @@ export function CoverageMapCanvas({
 
         <MapFocusController
           areas={areas}
+          focusSignal={focusSignal}
           markerRefs={markerRefs}
           resetSignal={resetSignal}
           selectedAreaId={selectedAreaId}
+          visibilityKey={visibilityKey}
         />
 
         {areas.map((area) => {

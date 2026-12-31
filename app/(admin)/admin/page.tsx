@@ -1,5 +1,6 @@
 import NextLink from "next/link";
 import { Avatar, Chip, Meter } from "@heroui/react";
+import { buttonVariants } from "@heroui/styles";
 import {
   ArrowUpRight,
   Building2,
@@ -24,7 +25,11 @@ import {
   buildCategoryBreakdown,
   buildDeliveryTimeline,
 } from "@/lib/domain/dashboard-metrics";
-import { getAvatarColor, getInitials } from "@/lib/domain/format";
+import {
+  formatBdDate,
+  getAvatarColor,
+  getInitials,
+} from "@/lib/domain/format";
 import { formatMessage } from "@/lib/i18n/dictionary";
 import { getServerI18n } from "@/lib/i18n/server";
 import {
@@ -37,7 +42,7 @@ import { getPublicCoverageData } from "@/lib/services/coverage";
 export const dynamic = "force-dynamic";
 
 export default async function AdminHomePage() {
-  const { locale, t, formatNumber, formatDigits } = await getServerI18n();
+  const { locale, t, formatNumber } = await getServerI18n();
   let coverage: Awaited<ReturnType<typeof getPublicCoverageData>> | null = null;
   let users: Awaited<ReturnType<typeof getAdminUsers>> = [];
   let deliveries: Awaited<ReturnType<typeof getAdminDeliveries>> = [];
@@ -365,7 +370,7 @@ export default async function AdminHomePage() {
                       </p>
                     </div>
                   </div>
-                  <div className="flex w-full items-center justify-between gap-2 ps-6 sm:w-auto sm:shrink-0 sm:justify-end sm:ps-0">
+                  <div className="flex w-full flex-wrap items-center justify-between gap-2 ps-6 sm:w-auto sm:shrink-0 sm:justify-end sm:ps-0">
                     <span className="text-xs text-muted tabular-nums">
                       {formatMessage(
                         t.mapPage.plannedCountFormat,
@@ -373,7 +378,19 @@ export default async function AdminHomePage() {
                         locale,
                       )}
                     </span>
-                    <StatusChip status="uncovered" />
+                    <div className="flex items-center gap-1.5">
+                      <StatusChip status="uncovered" />
+                      <NextLink
+                        href={`/deliveries?area=${encodeURIComponent(area.areaId)}`}
+                        className={`${buttonVariants({ variant: "secondary", size: "sm" })} inline-flex items-center gap-1`}
+                      >
+                        <Truck
+                          aria-hidden="true"
+                          className="size-3.5 text-accent"
+                        />
+                        <span>{t.admin.dispatchBtn}</span>
+                      </NextLink>
+                    </div>
                   </div>
                 </li>
               ))}
@@ -492,7 +509,7 @@ export default async function AdminHomePage() {
                       <span className="text-muted">
                         {formatNumber(item.householdsReached)}{" "}
                         {t.common.householdsShort} ·{" "}
-                        {formatDigits(item.deliveryDate)}
+                        {formatBdDate(item.deliveryDate, locale)}
                       </span>
                       <Chip
                         color={

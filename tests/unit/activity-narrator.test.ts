@@ -93,10 +93,10 @@ describe("bilingual activity narrator & audit formatting", () => {
 
   it("formats timestamps consistently for Asia/Dhaka in EN and BN", () => {
     const iso = "2026-12-30T19:08:00.000Z"; // 01:08 AM Asia/Dhaka on Dec 31
-    expect(formatActivityTimestamp(iso, "en")).toBe("Dec 31, 1:08 AM");
+    expect(formatActivityTimestamp(iso, "en")).toBe("31/12/2026, 1:08 AM");
 
     const bnFormatted = formatActivityTimestamp(iso, "bn");
-    expect(bnFormatted).toContain("৩১ ডিসে");
+    expect(bnFormatted).toContain("৩১/১২/২০২৬");
     expect(bnFormatted).toContain("১:০৮");
     expect(bnFormatted).not.toMatch(/[0-9]/);
   });

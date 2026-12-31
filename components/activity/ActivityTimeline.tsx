@@ -17,6 +17,7 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
+  Download,
   History,
   Layers,
   List,
@@ -38,6 +39,7 @@ import {
   getOrganizationAvatarUrl,
   getUserAvatarUrl,
 } from "@/lib/domain/avatars";
+import { buildActivityCsv, downloadCsvFile } from "@/lib/domain/csv";
 import { getAvatarColor, getInitials } from "@/lib/domain/format";
 import type { UserRole } from "@/lib/domain/types";
 import { formatMessage } from "@/lib/i18n/dictionary";
@@ -388,6 +390,23 @@ export function ActivityTimeline({
                   {t.activity.resetFiltersBtn}
                 </Button>
               ) : null}
+
+              <Button
+                isDisabled={filteredItems.length === 0}
+                size="sm"
+                variant="secondary"
+                onPress={() => {
+                  const csv = buildActivityCsv(
+                    filteredItems.map((entry) => entry.log),
+                    locale,
+                  );
+                  const today = new Date().toISOString().slice(0, 10);
+                  downloadCsvFile(`relieflink-activity-${today}.csv`, csv);
+                }}
+              >
+                <Download aria-hidden="true" className="size-3.5 text-accent" />
+                <span>{t.activity.exportCsvBtn}</span>
+              </Button>
             </div>
           </div>
 

@@ -20,13 +20,16 @@ import {
   TextField,
 } from "@heroui/react";
 import { buttonVariants } from "@heroui/styles";
-import { Plus, Search, Truck } from "lucide-react";
+import { Download, Plus, Search, Truck } from "lucide-react";
 import {
   deleteDeliveryAdminAction,
   updateDeliveryAdminAction,
 } from "@/actions/admin";
 import { ConfirmDeleteDialog } from "@/components/admin/ConfirmDeleteDialog";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { EmptyState } from "@/components/states/EmptyState";
+import { buildDeliveriesCsv, downloadCsvFile } from "@/lib/domain/csv";
+import { formatBdDate } from "@/lib/domain/format";
 import {
   DELIVERY_STATUSES,
   ITEM_CATEGORIES,
@@ -51,6 +54,7 @@ export function DeliveriesManager({
   organizations,
 }: DeliveriesManagerProps) {
   const router = useRouter();
+  const { locale } = useLanguage();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editing, setEditing] = useState<DeliveryListItem | null>(null);
@@ -83,9 +87,11 @@ export function DeliveriesManager({
         d.district.toLowerCase().includes(query) ||
         d.orgName.toLowerCase().includes(query) ||
         ITEM_CATEGORY_LABELS[d.itemCategory].toLowerCase().includes(query) ||
-        d.status.toLowerCase().includes(query),
+        d.status.toLowerCase().includes(query) ||
+        d.deliveryDate.toLowerCase().includes(query) ||
+        formatBdDate(d.deliveryDate, locale).toLowerCase().includes(query),
     );
-  }, [deliveries, searchQuery]);
+  }, [deliveries, locale, searchQuery]);
 
   function startEdit(item: DeliveryListItem) {
     setEditing(item);
@@ -231,6 +237,20 @@ export function DeliveriesManager({
               </div>
             </TextField>
 
+            <Button
+              className="w-full justify-center sm:w-auto"
+              isDisabled={filteredDeliveries.length === 0}
+              variant="secondary"
+              onPress={() => {
+                const csv = buildDeliveriesCsv(filteredDeliveries, locale);
+                const today = new Date().toISOString().slice(0, 10);
+                downloadCsvFile(`relieflink-all-deliveries-${today}.csv`, csv);
+              }}
+            >
+              <Download aria-hidden="true" className="size-4 text-accent" />
+              <span>Export CSV</span>
+            </Button>
+
             <NextLink
               href="/deliveries"
               className={`${buttonVariants({ variant: "primary" })} inline-flex w-full items-center justify-center gap-1.5 sm:w-auto`}
@@ -303,7 +323,7 @@ export function DeliveriesManager({
                           {d.householdsReached.toLocaleString()}
                         </Table.Cell>
                         <Table.Cell className="tabular-nums">
-                          {d.deliveryDate}
+                          {formatBdDate(d.deliveryDate, locale)}
                         </Table.Cell>
                         <Table.Cell>
                           <Chip

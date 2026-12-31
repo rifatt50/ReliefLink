@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import NextLink from "next/link";
-import { Avatar, Chip, Meter } from "@heroui/react";
+import { Avatar, Meter } from "@heroui/react";
 import {
-  AlertTriangle,
+  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   Building2,
@@ -94,40 +94,68 @@ export function CoordinationStory({
     0,
   );
 
-  const plannedArea = areas.find(
-    (area) => area.plannedCount > 0 && area.plannedOrgs.length > 0,
-  );
-  const sampleOrgName = plannedArea?.plannedOrgs[0];
-  const matchedOrgIndex = sampleOrgName
-    ? organizations.findIndex((org) => org.name === sampleOrgName)
-    : -1;
-  const matchedOrg =
-    matchedOrgIndex >= 0 ? organizations[matchedOrgIndex] : undefined;
+  const flaggedCandidate =
+    areas
+      .filter((area) => area.status === "covered" || area.plannedCount > 0)
+      .sort(
+        (a, b) =>
+          b.coveragePct - a.coveragePct || b.plannedCount - a.plannedCount,
+      )[0] ?? areas[0];
 
-  const safeguardSample =
-    plannedArea && sampleOrgName
-      ? {
-          areaName: plannedArea.name,
-          upazila: plannedArea.upazila,
-          district: plannedArea.district,
-          affectedHouseholds: plannedArea.affectedHouseholds,
-          orgId: matchedOrg?.id ?? organizations[0]?.id ?? "org-d",
-          orgName: sampleOrgName,
-          orgIndex: matchedOrgIndex >= 0 ? matchedOrgIndex : 3,
-          plannedCount: plannedArea.plannedCount,
-          coveragePct: plannedArea.coveragePct,
-        }
-      : {
-          areaName: "Parshuram Sadar",
-          upazila: "Parshuram",
-          district: "Feni",
-          affectedHouseholds: 380,
-          orgId: organizations[0]?.id ?? "org-d",
-          orgName: "Noakhali Volunteer Collective",
-          orgIndex: 3,
-          plannedCount: 1,
-          coveragePct: 0,
-        };
+  const flaggedZone = flaggedCandidate
+    ? {
+        areaName: flaggedCandidate.name,
+        upazila: flaggedCandidate.upazila,
+        district: flaggedCandidate.district,
+        orgName:
+          flaggedCandidate.plannedOrgs[0] ??
+          flaggedCandidate.deliveredOrgs[0] ??
+          organizations[0]?.name ??
+          "Feni Youth Relief Network",
+        plannedCount: flaggedCandidate.plannedCount,
+        coveragePct: flaggedCandidate.coveragePct,
+      }
+    : {
+        areaName: "Chhagalnaiya Highway",
+        upazila: "Chhagalnaiya",
+        district: "Feni",
+        orgName: organizations[0]?.name ?? "Feni Youth Relief Network",
+        plannedCount: 1,
+        coveragePct: 89,
+      };
+
+  const uncoveredCandidate = areas
+    .filter((area) => area.status === "uncovered")
+    .sort(
+      (a, b) =>
+        (a.plannedCount === 0 ? 0 : 1) - (b.plannedCount === 0 ? 0 : 1) ||
+        b.affectedHouseholds - a.affectedHouseholds,
+    )[0];
+
+  const redirectZone = uncoveredCandidate
+    ? {
+        areaId: uncoveredCandidate.areaId,
+        areaName: uncoveredCandidate.name,
+        upazila: uncoveredCandidate.upazila,
+        district: uncoveredCandidate.district,
+        affectedHouseholds: uncoveredCandidate.affectedHouseholds,
+        coveragePct: uncoveredCandidate.coveragePct,
+      }
+    : {
+        areaId: null as string | null,
+        areaName: "Box Mahmud Interior",
+        upazila: "Parshuram",
+        district: "Feni",
+        affectedHouseholds: 260,
+        coveragePct: 0,
+      };
+
+  const dispatchTargetPath = redirectZone.areaId
+    ? `/deliveries?area=${encodeURIComponent(redirectZone.areaId)}`
+    : "/deliveries";
+  const dispatchHref = isSignedIn
+    ? dispatchTargetPath
+    : `/login?next=${encodeURIComponent(dispatchTargetPath)}`;
 
   return (
     <section className="flex flex-col gap-10">
@@ -345,7 +373,7 @@ export function CoordinationStory({
             </div>
           </FadeIn>
 
-          {/* Tile 3: Advisory Duplicate Warning Preview (5 cols) */}
+          {/* Tile 3: Minimal Smart Safeguard Flow Card (5 cols) */}
           <FadeIn className="min-w-0 md:col-span-5" delay={0.08}>
             <div className="flex h-full min-w-0 flex-col rounded-3xl border border-border bg-surface p-4 shadow-2xs sm:p-6">
               <div className="flex items-start justify-between gap-3">
@@ -366,92 +394,100 @@ export function CoordinationStory({
               </div>
 
               <div className="mt-5 flex flex-1 flex-col justify-center">
-                <div className="rounded-2xl border border-warning/35 border-s-4 border-s-warning bg-warning/[0.04] p-3.5 sm:p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-warning">
-                      <AlertTriangle aria-hidden="true" className="size-3.5" />
-                      {t.home.safeguardOverlapAdvisory}
-                    </span>
-                    <Chip color="warning" size="sm" variant="soft">
-                      <Chip.Label>{t.home.safeguardPartnerPlanned}</Chip.Label>
-                    </Chip>
-                  </div>
-
-                  <div className="mt-2.5">
-                    <p className="font-display text-base font-bold tracking-tight text-foreground">
-                      {safeguardSample.areaName}
-                    </p>
-                    <p className="text-xs text-muted tabular-nums">
-                      {safeguardSample.upazila}, {safeguardSample.district} ·{" "}
-                      {formatNumber(safeguardSample.affectedHouseholds)}{" "}
-                      {t.common.householdsLabel}
-                    </p>
-                  </div>
-
-                  <div className="mt-3 flex items-center gap-3 rounded-xl border border-border/80 bg-surface p-3 shadow-2xs">
-                    <Avatar
-                      color={getAvatarColor(safeguardSample.orgIndex)}
-                      size="sm"
-                    >
-                      <Avatar.Image
-                        alt={safeguardSample.orgName}
-                        src={getOrganizationAvatarUrl(
-                          safeguardSample.orgId,
-                          safeguardSample.orgName,
-                        )}
+                {/* Step 1: Flagged Overlap Zone */}
+                <div className="flex flex-col gap-1.5 pb-4">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-warning">
+                      <span
+                        aria-hidden="true"
+                        className="size-2 rounded-full bg-warning"
                       />
-                      <Avatar.Fallback>
-                        {getInitials(safeguardSample.orgName)}
-                      </Avatar.Fallback>
-                    </Avatar>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-semibold text-foreground">
-                        {safeguardSample.orgName}
-                      </p>
-                      <p className="text-[11px] text-muted tabular-nums">
-                        {formatMessage(
-                          t.home.safeguardPlannedMetaFormat,
-                          {
-                            planned: safeguardSample.plannedCount,
-                            pct: safeguardSample.coveragePct,
-                          },
-                          locale,
-                        )}
-                      </p>
-                    </div>
+                      {t.home.safeguardFlaggedLabel}
+                    </span>
+                    <span className="font-display text-lg font-extrabold text-foreground tabular-nums">
+                      {formatDigits(`${flaggedZone.coveragePct}%`)}
+                    </span>
                   </div>
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                    <p className="font-display text-base font-bold tracking-tight text-foreground">
+                      {flaggedZone.areaName}
+                    </p>
+                    <span className="text-xs text-muted">
+                      {flaggedZone.upazila}, {flaggedZone.district}
+                    </span>
+                  </div>
+                  <p className="truncate text-xs text-muted tabular-nums">
+                    {flaggedZone.orgName} ·{" "}
+                    {formatMessage(
+                      t.home.safeguardPlannedMetaFormat,
+                      {
+                        planned: flaggedZone.plannedCount,
+                        pct: flaggedZone.coveragePct,
+                      },
+                      locale,
+                    )}
+                  </p>
+                </div>
 
-                  <div className="mt-3.5 flex flex-wrap items-center gap-2">
+                {/* Hairline Redirect Connector */}
+                <div className="flex items-center gap-2.5 border-y border-separator/80 py-2.5 text-xs font-medium text-accent">
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
+                    <ArrowDown aria-hidden="true" className="size-3.5" />
+                  </span>
+                  <span>{t.home.safeguardRedirectStep}</span>
+                </div>
+
+                {/* Step 2: Suggested Uncovered Target */}
+                <div className="flex flex-col gap-1.5 pt-4">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-danger">
+                      <span
+                        aria-hidden="true"
+                        className="size-2 rounded-full bg-danger"
+                      />
+                      {t.home.safeguardPriorityTargetLabel}
+                    </span>
+                    <span className="font-display text-lg font-extrabold text-danger tabular-nums">
+                      {formatDigits(`${redirectZone.coveragePct}%`)}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                    <p className="font-display text-base font-bold tracking-tight text-foreground">
+                      {redirectZone.areaName}
+                    </p>
+                    <span className="text-xs text-muted tabular-nums">
+                      {redirectZone.upazila}, {redirectZone.district} ·{" "}
+                      {formatNumber(redirectZone.affectedHouseholds)}{" "}
+                      {t.common.householdsLabel}
+                    </span>
+                  </div>
+                  <div className="pt-1">
                     <NextLink
-                      href="/map"
-                      className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-accent/40 hover:text-accent"
+                      href={dispatchHref}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent transition-colors hover:text-foreground"
                     >
-                      {t.home.safeguardPickBtn}
-                    </NextLink>
-                    <NextLink
-                      href={isSignedIn ? "/deliveries" : "/login"}
-                      className="inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground transition-opacity hover:opacity-90"
-                    >
-                      <span>
-                        {isSignedIn
-                          ? t.home.safeguardLogDispatchBtn
-                          : t.home.safeguardOpenPortalBtn}
-                      </span>
-                      <ArrowRight aria-hidden="true" className="size-3" />
+                      <span>{t.home.safeguardDispatchTargetBtn}</span>
+                      <ArrowRight aria-hidden="true" className="size-3.5" />
                     </NextLink>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-separator/80 pt-3.5 text-xs text-muted">
-                <span className="inline-flex items-center gap-1.5 font-medium text-foreground/85">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-separator/80 pt-3.5 text-xs">
+                <span className="inline-flex items-center gap-1.5 font-medium text-muted">
                   <CheckCircle2
                     aria-hidden="true"
                     className="size-3.5 text-accent"
                   />
                   {t.home.safeguardNonBlocking}
                 </span>
-                <span>{t.home.safeguardAutoNote}</span>
+                <NextLink
+                  href="/map"
+                  className="inline-flex items-center gap-1 font-semibold text-accent transition-colors hover:text-foreground"
+                >
+                  <span>{t.home.safeguardPickBtn}</span>
+                  <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                </NextLink>
               </div>
             </div>
           </FadeIn>

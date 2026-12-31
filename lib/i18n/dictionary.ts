@@ -96,6 +96,7 @@ export interface Dictionary {
   nav: {
     overview: string;
     dashboard: string;
+    adminDashboard: string;
     deliveries: string;
     exchange: string;
     activity: string;
@@ -208,6 +209,10 @@ export interface Dictionary {
     safeguardOpenPortalBtn: string;
     safeguardNonBlocking: string;
     safeguardAutoNote: string;
+    safeguardFlaggedLabel: string;
+    safeguardRedirectStep: string;
+    safeguardPriorityTargetLabel: string;
+    safeguardDispatchTargetBtn: string;
     exchangeBadge: string;
     exchangeHeadline: string;
     exchangeBody: string;
@@ -263,6 +268,7 @@ export interface Dictionary {
     legendCoveredReachedFormat: string;
     locateOnMap: string;
     focusedOnMap: string;
+    dispatchHereBtn: string;
     reachedLabel: string;
     plannedCountFormat: string;
     deliveredByLabel: string;
@@ -367,6 +373,7 @@ export interface Dictionary {
     targetsEmptyTitle: string;
     targetsEmptyDesc: string;
     locateOnMapBtn: string;
+    dispatchBtn: string;
   };
   deliveries: {
     pageTitle: string;
@@ -451,6 +458,13 @@ export interface Dictionary {
     colAction: string;
     markDelivered: string;
     updating: string;
+    exportCsvBtn: string;
+    preselectedBannerFormat: string;
+    searchPlaceholder: string;
+    noMatchingTitle: string;
+    noMatchingDesc: string;
+    clearSearchBtn: string;
+    showingCountFormat: string;
   };
   exchange: {
     pageTitle: string;
@@ -501,6 +515,26 @@ export interface Dictionary {
     claimingBtn: string;
     fulfillBtn: string;
     fulfillingBtn: string;
+    newPostBtn: string;
+    kpiOpenOffers: string;
+    kpiOpenRequests: string;
+    kpiClaimedActive: string;
+    kpiFulfilled: string;
+    kpiUnitsFormat: string;
+    searchPlaceholder: string;
+    resetBtn: string;
+    offerCardDesc: string;
+    requestCardDesc: string;
+    quantityPresetsLabel: string;
+    previewLabel: string;
+    yourOrgBadge: string;
+    lifecycleOpen: string;
+    lifecycleClaimed: string;
+    lifecycleFulfilled: string;
+    claimOfferBtn: string;
+    claimRequestBtn: string;
+    emptyActionBtn: string;
+    resetFiltersBtn: string;
   };
   admin: {
     layoutTitle: string;
@@ -558,6 +592,7 @@ export interface Dictionary {
     modExchangeDesc: string;
     modActivityTitle: string;
     modActivityDesc: string;
+    dispatchBtn: string;
   };
   activity: {
     pageTitle: string;
@@ -598,6 +633,7 @@ export interface Dictionary {
     emptyDesc: string;
     noOrgNotice: string;
     appendOnlyBadge: string;
+    exportCsvBtn: string;
   };
   charts: {
     coverageMixEyebrow: string;
@@ -636,6 +672,24 @@ export interface Dictionary {
     linkPortalSignedOutDesc: string;
     linkPortalSignedInTitle: string;
     linkPortalSignedInDesc: string;
+  };
+  docsPage: {
+    title: string;
+    subtitle: string;
+    englishSpecNotice: string;
+    openSignInBtn: string;
+    openMapBtn: string;
+    tocHeading: string;
+    copyBtn: string;
+    copiedBtn: string;
+    navOverview: string;
+    navCredentials: string;
+    navFeatures: string;
+    navArchitecture: string;
+    navSetup: string;
+    navSyntheticData: string;
+    navDisclosures: string;
+    navLimitations: string;
   };
 }
 
@@ -690,6 +744,7 @@ const en: Dictionary = {
   nav: {
     overview: "Overview",
     dashboard: "Dashboard",
+    adminDashboard: "Admin Dashboard",
     deliveries: "Deliveries",
     exchange: "Exchange",
     activity: "Activity",
@@ -810,6 +865,10 @@ const en: Dictionary = {
     safeguardOpenPortalBtn: "Open portal",
     safeguardNonBlocking: "Non-blocking check",
     safeguardAutoNote: "Runs automatically on every plan",
+    safeguardFlaggedLabel: "Overlap flagged",
+    safeguardRedirectStep: "Redirects convoy to an uncovered village",
+    safeguardPriorityTargetLabel: "Priority uncovered gap",
+    safeguardDispatchTargetBtn: "Dispatch here",
     exchangeBadge: "Inter-Agency Resource Exchange",
     exchangeHeadline: "Move surplus supplies to teams facing shortages.",
     exchangeBody:
@@ -873,6 +932,7 @@ const en: Dictionary = {
     legendCoveredReachedFormat: "≥{threshold}% reached",
     locateOnMap: "Locate on map",
     focusedOnMap: "Focused on map",
+    dispatchHereBtn: "Dispatch Here",
     reachedLabel: "Reached:",
     plannedCountFormat: "{count} planned",
     deliveredByLabel: "Delivered by:",
@@ -918,7 +978,7 @@ const en: Dictionary = {
     clickCardHint:
       "Click any role card above to pre-fill its email and password.",
     rlsSecurityNote:
-      "Role permissions enforced server-side via Supabase RLS.",
+      "Role permissions enforced server-side .",
   },
   dashboard: {
     pageTitleFallback: "Dashboard",
@@ -992,6 +1052,7 @@ const en: Dictionary = {
     targetsEmptyDesc:
       "Every zone has partial or full coverage in this window.",
     locateOnMapBtn: "Locate on Map",
+    dispatchBtn: "Dispatch",
   },
   deliveries: {
     pageTitle: "Relief Deliveries",
@@ -1089,6 +1150,15 @@ const en: Dictionary = {
     colAction: "Action",
     markDelivered: "Mark Delivered",
     updating: "Updating...",
+    exportCsvBtn: "Export CSV",
+    preselectedBannerFormat:
+      "Target area pre-selected from coverage view: {area}",
+    searchPlaceholder: "Search area, item, status, date...",
+    noMatchingTitle: "No matching deliveries",
+    noMatchingDesc:
+      "Try a different area name, supply category, status, or date.",
+    clearSearchBtn: "Clear search",
+    showingCountFormat: "Showing {shown} of {total} deliveries",
   },
   exchange: {
     pageTitle: "Resource Exchange",
@@ -1144,6 +1214,26 @@ const en: Dictionary = {
     claimingBtn: "Claiming...",
     fulfillBtn: "Mark Fulfilled",
     fulfillingBtn: "Updating...",
+    newPostBtn: "New Post",
+    kpiOpenOffers: "Open Offers",
+    kpiOpenRequests: "Open Requests",
+    kpiClaimedActive: "In Progress",
+    kpiFulfilled: "Fulfilled",
+    kpiUnitsFormat: "{count} units",
+    searchPlaceholder: "Search org, item, or union...",
+    resetBtn: "Reset",
+    offerCardDesc: "Share surplus supplies with nearby partners",
+    requestCardDesc: "Request urgent supplies for an affected zone",
+    quantityPresetsLabel: "Quick quantity",
+    previewLabel: "Board preview",
+    yourOrgBadge: "Your organization",
+    lifecycleOpen: "Open",
+    lifecycleClaimed: "Claimed",
+    lifecycleFulfilled: "Fulfilled",
+    claimOfferBtn: "Claim Supplies",
+    claimRequestBtn: "Fulfill Request",
+    emptyActionBtn: "Publish first post",
+    resetFiltersBtn: "Reset filters",
   },
   admin: {
     layoutTitle: "Platform Administration",
@@ -1209,6 +1299,7 @@ const en: Dictionary = {
     modActivityTitle: "Activity & Audit Log",
     modActivityDesc:
       "Review organization-grouped and platform-wide audit history",
+    dispatchBtn: "Dispatch",
   },
   activity: {
     pageTitle: "Organization Activity & Audit Log",
@@ -1255,6 +1346,7 @@ const en: Dictionary = {
     noOrgNotice:
       "Assign an organization in Admin so your agency activity timeline can populate.",
     appendOnlyBadge: "Immutable RLS Audit Trail",
+    exportCsvBtn: "Export CSV",
   },
   charts: {
     coverageMixEyebrow: "Coverage Mix",
@@ -1296,6 +1388,26 @@ const en: Dictionary = {
     linkPortalSignedOutDesc: "Access coordinator, volunteer, or admin tools",
     linkPortalSignedInTitle: "Your Workspace",
     linkPortalSignedInDesc: "Return directly to your live dashboard",
+  },
+  docsPage: {
+    title: "Platform Documentation & Judge Guide",
+    subtitle:
+      "Architecture, SDG 17 alignment, setup steps, pre-created demo credentials, and full third-party disclosures for ReliefLink.",
+    englishSpecNotice:
+      "Technical specifications, API contracts, and audit disclosures below are written in English for hackathon judging clarity.",
+    openSignInBtn: "Demo Sign In",
+    openMapBtn: "Coverage Map",
+    tocHeading: "Contents",
+    copyBtn: "Copy",
+    copiedBtn: "Copied",
+    navOverview: "Overview & SDG 17",
+    navCredentials: "Demo Accounts",
+    navFeatures: "Features & Demo Flow",
+    navArchitecture: "Architecture & Security",
+    navSetup: "Setup & Stack",
+    navSyntheticData: "Synthetic Data",
+    navDisclosures: "Disclosures & AI",
+    navLimitations: "Limits & Adoption",
   },
 };
 
@@ -1350,6 +1462,7 @@ const bn: Dictionary = {
   nav: {
     overview: "ওভারভিউ",
     dashboard: "ড্যাশবোর্ড",
+    adminDashboard: "অ্যাডমিন ড্যাশবোর্ড",
     deliveries: "ডেলিভারি",
     exchange: "এক্সচেঞ্জ",
     activity: "কার্যক্রম",
@@ -1470,6 +1583,10 @@ const bn: Dictionary = {
     safeguardOpenPortalBtn: "পোর্টাল খুলুন",
     safeguardNonBlocking: "নন-ব্লকিং চেক",
     safeguardAutoNote: "প্রতিটি প্ল্যানে স্বয়ংক্রিয়ভাবে চলে",
+    safeguardFlaggedLabel: "ওভারল্যাপ সতর্কতা",
+    safeguardRedirectStep: "সহায়তাবঞ্চিত গ্রামে কনভয় দিকনির্দেশ",
+    safeguardPriorityTargetLabel: "অগ্রাধিকার (সহায়তা বাকি)",
+    safeguardDispatchTargetBtn: "এখানে পাঠান",
     exchangeBadge: "আন্তঃসংস্থা রিসোর্স এক্সচেঞ্জ",
     exchangeHeadline: "বাড়তি সামগ্রী পাঠিয়ে দিন সংকটে থাকা টিমের কাছে।",
     exchangeBody:
@@ -1533,6 +1650,7 @@ const bn: Dictionary = {
     legendCoveredReachedFormat: "≥{threshold}% পৌঁছেছে",
     locateOnMap: "ম্যাপে দেখুন",
     focusedOnMap: "ম্যাপে ফোকাস করা আছে",
+    dispatchHereBtn: "এখানে ত্রাণ পাঠান",
     reachedLabel: "পৌঁছেছে:",
     plannedCountFormat: "{count}টি পরিকল্পিত",
     deliveredByLabel: "পৌঁছে দিয়েছে:",
@@ -1654,6 +1772,7 @@ const bn: Dictionary = {
     targetsEmptyDesc:
       "এই সময়সীমায় প্রতিটি এলাকায় অন্তত আংশিক কভারেজ রয়েছে।",
     locateOnMapBtn: "ম্যাপে দেখুন",
+    dispatchBtn: "পাঠান",
   },
   deliveries: {
     pageTitle: "ত্রাণ ডেলিভারি",
@@ -1751,6 +1870,14 @@ const bn: Dictionary = {
     colAction: "অ্যাকশন",
     markDelivered: "ডেলিভার্ড করুন",
     updating: "আপডেট হচ্ছে...",
+    exportCsvBtn: "সিএসভি ডাউনলোড",
+    preselectedBannerFormat: "কভারেজ তালিকা থেকে নির্বাচিত এলাকা: {area}",
+    searchPlaceholder: "এলাকা, সামগ্রী, স্ট্যাটাস বা তারিখ খুঁজুন...",
+    noMatchingTitle: "কোনো ডেলিভারি মেলেনি",
+    noMatchingDesc:
+      "অন্য এলাকা, সামগ্রীর ধরন, স্ট্যাটাস বা তারিখ দিয়ে খুঁজুন।",
+    clearSearchBtn: "সার্চ মুছুন",
+    showingCountFormat: "মোট {total}টির মধ্যে {shown}টি ডেলিভারি",
   },
   exchange: {
     pageTitle: "রিসোর্স এক্সচেঞ্জ",
@@ -1806,6 +1933,26 @@ const bn: Dictionary = {
     claimingBtn: "ক্লেইম হচ্ছে...",
     fulfillBtn: "সম্পন্ন করুন",
     fulfillingBtn: "আপডেট হচ্ছে...",
+    newPostBtn: "নতুন পোস্ট",
+    kpiOpenOffers: "খোলা অফার",
+    kpiOpenRequests: "খোলা রিকোয়েস্ট",
+    kpiClaimedActive: "চলমান",
+    kpiFulfilled: "সম্পন্ন",
+    kpiUnitsFormat: "{count} ইউনিট",
+    searchPlaceholder: "সংস্থা, সামগ্রী বা ইউনিয়ন খুঁজুন...",
+    resetBtn: "রিসেট",
+    offerCardDesc: "বাড়তি সামগ্রী কাছের পার্টনারদের সাথে শেয়ার করুন",
+    requestCardDesc: "ক্ষতিগ্রস্ত এলাকার জন্য জরুরি সামগ্রীর চাহিদা জানান",
+    quantityPresetsLabel: "দ্রুত পরিমাণ",
+    previewLabel: "বোর্ড প্রিভিউ",
+    yourOrgBadge: "আপনার সংস্থা",
+    lifecycleOpen: "খোলা",
+    lifecycleClaimed: "ক্লেইমড",
+    lifecycleFulfilled: "সম্পন্ন",
+    claimOfferBtn: "সামগ্রী ক্লেইম করুন",
+    claimRequestBtn: "সহায়তা গ্রহণ করুন",
+    emptyActionBtn: "প্রথম পোস্ট প্রকাশ করুন",
+    resetFiltersBtn: "ফিল্টার রিসেট করুন",
   },
   admin: {
     layoutTitle: "প্ল্যাটফর্ম অ্যাডমিন",
@@ -1868,6 +2015,7 @@ const bn: Dictionary = {
     modExchangeDesc: "এক্সচেঞ্জ পোস্ট এবং কভারেজ উইন্ডোর নিয়মাবলি পরিবর্তন করুন",
     modActivityTitle: "কার্যক্রম ও অডিট লগ",
     modActivityDesc: "সংস্থাভিত্তিক ও প্ল্যাটফর্মব্যাপী অডিট ইতিহাস দেখুন",
+    dispatchBtn: "পাঠান",
   },
   activity: {
     pageTitle: "সংস্থার কার্যক্রম ও অডিট লগ",
@@ -1913,7 +2061,8 @@ const bn: Dictionary = {
       "ডেলিভারি লগ, এক্সচেঞ্জ ক্লেইম এবং সমন্বয় কার্যক্রম এখানে স্বয়ংক্রিয়ভাবে সংরক্ষিত হবে।",
     noOrgNotice:
       "সংস্থার কার্যক্রম টাইমলাইন দেখতে অ্যাডমিন থেকে আপনার প্রোফাইলে একটি সংস্থা যুক্ত করুন।",
-    appendOnlyBadge: "অপরিবর্তনীয় আরএলএস অডিট ট্রেল",
+    appendOnlyBadge: "অপরিবর্তনীয় অডিট ট্রেল",
+    exportCsvBtn: "সিএসভি ডাউনলোড",
   },
   charts: {
     coverageMixEyebrow: "কভারেজ বিভাজন",
@@ -1954,6 +2103,26 @@ const bn: Dictionary = {
     linkPortalSignedOutDesc: "কোঅর্ডিনেটর, ভলান্টিয়ার বা অ্যাডমিন পোর্টাল",
     linkPortalSignedInTitle: "আপনার ড্যাশবোর্ড",
     linkPortalSignedInDesc: "সরাসরি আপনার লাইভ কর্মক্ষেত্রে ফিরে যান",
+  },
+  docsPage: {
+    title: "প্ল্যাটফর্ম ডকুমেন্টেশন ও বিচারক নির্দেশিকা",
+    subtitle:
+      "আর্কিটেকচার, এসডিজি ১৭ সমন্বয়, সেটআপ ধাপ, ডেমো অ্যাকাউন্ট তথ্য ও থার্ড-পার্টি বিবরণী।",
+    englishSpecNotice:
+      "প্রযুক্তিগত স্পেসিফিকেশন, এপিআই বিবরণ ও অডিট তথ্য বিচারকদের সুবিধার্থে ইংরেজিতে উপস্থাপিত হয়েছে।",
+    openSignInBtn: "ডেমো সাইন ইন",
+    openMapBtn: "কভারেজ ম্যাপ",
+    tocHeading: "সূচিপত্র",
+    copyBtn: "কপি",
+    copiedBtn: "কপি হয়েছে",
+    navOverview: "ওভারভিউ ও এসডিজি ১৭",
+    navCredentials: "ডেমো অ্যাকাউন্ট",
+    navFeatures: "বৈশিষ্ট্য ও ডেমো ধাপ",
+    navArchitecture: "আর্কিটেকচার ও নিরাপত্তা",
+    navSetup: "সেটআপ ও টেক স্ট্যাক",
+    navSyntheticData: "কৃত্রিম ডেটা বিবৃতি",
+    navDisclosures: "লাইব্রেরি ও এআই বিবৃতি",
+    navLimitations: "সীমাবদ্ধতা ও প্রস্তাবনা",
   },
 };
 

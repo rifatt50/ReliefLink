@@ -22,9 +22,18 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://relieflink-bd.vercel.app"),
   title: "ReliefLink — Disaster Relief Coordination Platform",
   description:
     "Shared relief coordination platform across NGOs, volunteer groups, and local administration (SDG 17 — Target 17.17).",
+  openGraph: {
+    title: "ReliefLink — Disaster Relief Coordination Platform",
+    description:
+      "Shared relief coordination platform across NGOs, volunteer groups, and local administration (SDG 17 — Target 17.17).",
+    url: "https://relieflink-bd.vercel.app",
+    siteName: "ReliefLink",
+    type: "website",
+  },
 };
 
 export default async function RootLayout({

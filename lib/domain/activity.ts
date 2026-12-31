@@ -81,37 +81,7 @@ export interface NarratedActivity {
   tone: "accent" | "success" | "warning" | "danger" | "default";
 }
 
-const BN_MONTHS = [
-  "জানু",
-  "ফেব",
-  "মার্চ",
-  "এপ্রিল",
-  "মে",
-  "জুন",
-  "জুলাই",
-  "আগস্ট",
-  "সেপ্টে",
-  "অক্টো",
-  "নভে",
-  "ডিসে",
-] as const;
-
-const EN_MONTHS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-] as const;
-
-/** Formats an ISO timestamp deterministically for Asia/Dhaka in EN or BN. */
+/** Formats an ISO timestamp deterministically for Asia/Dhaka as DD/MM/YYYY in EN or BN. */
 export function formatActivityTimestamp(iso: string, locale: Locale): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) {
@@ -121,8 +91,10 @@ export function formatActivityTimestamp(iso: string, locale: Locale): string {
   // Convert UTC timestamp to UTC+6 (Asia/Dhaka) cleanly without host ICU drift
   const dhakaMs = date.getTime() + 6 * 60 * 60 * 1000;
   const dhaka = new Date(dhakaMs);
-  const day = dhaka.getUTCDate();
-  const monthIdx = dhaka.getUTCMonth();
+  const dd = String(dhaka.getUTCDate()).padStart(2, "0");
+  const mm = String(dhaka.getUTCMonth() + 1).padStart(2, "0");
+  const yyyy = dhaka.getUTCFullYear();
+  const dateStr = `${dd}/${mm}/${yyyy}`;
   const hours24 = dhaka.getUTCHours();
   const minutes = String(dhaka.getUTCMinutes()).padStart(2, "0");
   const periodHour = hours24 % 12 || 12;
@@ -138,13 +110,11 @@ export function formatActivityTimestamp(iso: string, locale: Locale): string {
             : hours24 < 19
               ? "বিকাল"
               : "রাত";
-    const monthName = BN_MONTHS[monthIdx] ?? BN_MONTHS[0];
-    return `${toBengaliDigits(day)} ${monthName}, ${periodLabel} ${toBengaliDigits(periodHour)}:${toBengaliDigits(minutes)}`;
+    return `${toBengaliDigits(dateStr)}, ${periodLabel} ${toBengaliDigits(periodHour)}:${toBengaliDigits(minutes)}`;
   }
 
   const amPm = hours24 >= 12 ? "PM" : "AM";
-  const monthName = EN_MONTHS[monthIdx] ?? EN_MONTHS[0];
-  return `${monthName} ${day}, ${periodHour}:${minutes} ${amPm}`;
+  return `${dateStr}, ${periodHour}:${minutes} ${amPm}`;
 }
 
 function getCategoryText(

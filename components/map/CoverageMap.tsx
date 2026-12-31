@@ -44,6 +44,8 @@ const CoverageMapCanvas = dynamic(
 interface CoverageMapProps {
   areas: AreaCoverageDetail[];
   selectedAreaId?: string | null;
+  focusSignal?: number;
+  visibilityKey?: string;
   onSelectArea?: (areaId: string) => void;
   onClearSelection?: () => void;
   heightClass?: string;
@@ -53,6 +55,8 @@ interface CoverageMapProps {
 export function CoverageMap({
   areas,
   selectedAreaId,
+  focusSignal = 0,
+  visibilityKey = "visible",
   onSelectArea,
   onClearSelection,
   heightClass = "h-[420px]",
@@ -67,8 +71,10 @@ export function CoverageMap({
       <CoverageMapCanvas
         areas={areas}
         borderless
+        focusSignal={focusSignal}
         heightClass="h-full"
         selectedAreaId={selectedAreaId}
+        visibilityKey={visibilityKey}
         onClearSelection={onClearSelection}
         onSelectArea={onSelectArea}
       />
